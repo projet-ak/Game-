@@ -1,0 +1,2775 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Şeker Blok — Tetris × Şeker Patlatma Prototipi</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='85'>🍬</text></svg>" />
+  <style>
+    :root {
+      --background: #f8f1f6;
+      --card: #ffffff;
+      --border: #e9d6e2;
+      --foreground: #3a1f3c;
+      --muted-foreground: #7a5578;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #231727;
+        --card: #2f2035;
+        --border: #4a3552;
+        --foreground: #f8eff6;
+        --muted-foreground: #c7a9c5;
+      }
+    }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .hidden { display: none !important; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .gap-1 { gap: 4px; } .gap-1\.5 { gap: 6px; } .gap-2 { gap: 8px; } .gap-2\.5 { gap: 10px; }
+    .gap-x-3 { column-gap: 12px; } .gap-y-1 { row-gap: 4px; }
+    .space-y-1 > * + * { margin-top: 4px; }
+    .space-y-1\.5 > * + * { margin-top: 6px; }
+    .space-y-3 > * + * { margin-top: 12px; }
+    .p-2\.5 { padding: 10px; } .px-1 { padding-left: 4px; padding-right: 4px; }
+    .px-2 { padding-left: 8px; padding-right: 8px; } .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+    .px-3 { padding-left: 12px; padding-right: 12px; }
+    .py-0\.5 { padding-top: 2px; padding-bottom: 2px; } .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .py-1\.5 { padding-top: 6px; padding-bottom: 6px; } .py-2 { padding-top: 8px; padding-bottom: 8px; }
+    .pb-2 { padding-bottom: 8px; } .pt-1 { padding-top: 4px; } .pt-2 { padding-top: 8px; }
+    .mt-0\.5 { margin-top: 2px; } .mt-1 { margin-top: 4px; } .mt-1\.5 { margin-top: 6px; }
+    .mt-3 { margin-top: 12px; } .mt-4 { margin-top: 16px; } .mt-5 { margin-top: 20px; } .mb-1 { margin-bottom: 4px; }
+    .w-full { width: 100%; } .w-5 { width: 20px; } .w-px { width: 1px; }
+    .h-5 { height: 20px; } .h-6 { height: 24px; } .h-10 { height: 40px; }
+    .h-\[9px\] { height: 9px; } .min-w-0 { min-width: 0; } .min-h-\[16px\] { min-height: 16px; }
+    .max-w-\[200px\] { max-width: 200px; } .max-w-\[220px\] { max-width: 220px; }
+    .max-w-\[240px\] { max-width: 240px; } .max-w-\[260px\] { max-width: 260px; }
+    .max-w-\[280px\] { max-width: 280px; }
+    .rounded-lg { border-radius: 8px; } .rounded-xl { border-radius: 12px; } .rounded-full { border-radius: 9999px; }
+    .border { border: 1px solid var(--border); } .border-b { border-bottom: 1px solid var(--border); }
+    .border-t { border-top: 1px solid var(--border); }
+    .border-\[\#cfe5fa\] { border-color: #cfe5fa; } .border-\[\#f2cde0\] { border-color: #f2cde0; }
+    .border-\[var\(--border\)\] { border-color: var(--border); }
+    .bg-\[\#e9cadb\] { background-color: #e9cadb; } .bg-\[\#f3f9ff\] { background-color: #f3f9ff; }
+    .bg-\[\#ff4590\] { background-color: #ff4590; } .bg-\[\#fff3f8\] { background-color: #fff3f8; }
+    .bg-\[var\(--background\)\] { background-color: var(--background); }
+    .text-white { color: #ffffff; }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[\#26b67c\] { color: #26b67c; } .text-\[\#2c8fe8\] { color: #2c8fe8; }
+    .text-\[\#471d48\] { color: #471d48; } .text-\[\#4b7da8\] { color: #4b7da8; }
+    .text-\[\#4c1c4e\] { color: #4c1c4e; } .text-\[\#562758\] { color: #562758; }
+    .text-\[\#6d3e6a\] { color: #6d3e6a; } .text-\[\#7c4575\] { color: #7c4575; }
+    .text-\[\#7c4d73\] { color: #7c4d73; } .text-\[\#7d436e\] { color: #7d436e; }
+    .text-\[\#825279\] { color: #825279; } .text-\[\#8d5681\] { color: #8d5681; }
+    .text-\[\#9b5b87\] { color: #9b5b87; } .text-\[\#9c638b\] { color: #9c638b; }
+    .text-\[\#ff3f8e\] { color: #ff3f8e; } .text-\[\#ff9f1c\] { color: #ff9f1c; }
+    .text-\[9px\] { font-size: 9px; } .text-\[10px\] { font-size: 10px; } .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 12px; } .text-sm { font-size: 14px; } .text-base { font-size: 16px; }
+    .text-lg { font-size: 18px; } .text-xl { font-size: 20px; } .text-2xl { font-size: 24px; }
+    .text-3xl { font-size: 30px; } .text-4xl { font-size: 36px; }
+    .font-bold { font-weight: 700; } .font-extrabold { font-weight: 800; } .font-black { font-weight: 900; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .leading-none { line-height: 1; } .leading-tight { line-height: 1.2; }
+    .tracking-tight { letter-spacing: -0.025em; } .tracking-wider { letter-spacing: 0.05em; }
+    .uppercase { text-transform: uppercase; } .text-center { text-align: center; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cursor-pointer { cursor: pointer; }
+    .transition { transition: all 0.15s ease; }
+    .hover\:bg-\[\#ffe8f2\]:hover { background-color: #ffe8f2; }
+    .hover\:bg-white:hover { background-color: #ffffff; }
+    .hover\:opacity-85:hover { opacity: 0.85; }
+    .active\:scale-95:active { transform: scale(0.95); }
+    .md\:flex { display: none; }
+    @media (min-width: 768px) {
+      .md\:hidden { display: none !important; }
+      .md\:flex { display: flex !important; }
+    }
+  </style>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      font-family: 'ui-rounded', 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Quicksand', 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      justify-content: safe center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 10px 10px 16px;
+      gap: 10px;
+      margin: auto 0;
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 16px;
+        gap: 18px;
+      }
+    }
+
+    /* Cozy tactile phone-like game frame */
+    .phone-stage {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      border-radius: 30px;
+      padding: 12px 12px 14px;
+      background: linear-gradient(165deg, #fff6f9 0%, #ffeef4 42%, #eef6ff 100%);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 20px 50px rgba(72, 34, 68, 0.18),
+        0 6px 16px rgba(235, 110, 165, 0.16),
+        inset 0 2px 0 rgba(255, 255, 255, 0.95);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: #3d2140;
+      overflow: hidden;
+    }
+
+    .phone-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255, 185, 212, 0.45) 0%, transparent 40%),
+        radial-gradient(circle at 90% 18%, rgba(255, 224, 150, 0.42) 0%, transparent 38%),
+        radial-gradient(circle at 82% 88%, rgba(162, 225, 255, 0.42) 0%, transparent 42%),
+        radial-gradient(circle at 14% 84%, rgba(190, 240, 200, 0.35) 0%, transparent 36%);
+      pointer-events: none;
+    }
+
+    .phone-stage > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .candy-pill {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 4px 10px rgba(120, 62, 108, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 16px;
+    }
+
+    .board-frame {
+      position: relative;
+      width: 100%;
+      border-radius: 22px;
+      padding: 6px;
+      background: linear-gradient(180deg, #ffcade 0%, #f5b4d0 100%);
+      box-shadow:
+        0 8px 22px rgba(164, 72, 118, 0.22),
+        inset 0 2px 3px rgba(255, 255, 255, 0.78),
+        inset 0 -3px 6px rgba(176, 70, 120, 0.2);
+      touch-action: none;
+    }
+
+    .board-inner {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 8 / 12;
+      border-radius: 17px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #fffbfe 0%, #fdf2f7 100%);
+      box-shadow: inset 0 4px 12px rgba(110, 46, 86, 0.14);
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Tactile chunky buttons */
+    .btn-candy {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: none;
+      border-radius: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.09s ease, box-shadow 0.09s ease, filter 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-candy:active {
+      transform: translateY(3px) scale(0.97);
+    }
+
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.88);
+      color: #5b2e5f;
+      border: 1.5px solid rgba(255, 255, 255, 1);
+      box-shadow: 0 3px 0 rgba(176, 108, 146, 0.26), 0 4px 10px rgba(110, 46, 86, 0.1);
+      font-size: 16px;
+      padding: 0;
+    }
+    .btn-icon:active {
+      box-shadow: 0 1px 0 rgba(176, 108, 146, 0.26);
+    }
+
+    .btn-ctrl {
+      height: 46px;
+      border-radius: 15px;
+      background: linear-gradient(180deg, #ffffff 0%, #f9edf4 100%);
+      color: #542856;
+      border: 1.5px solid #ffffff;
+      box-shadow:
+        0 4px 0 #dfb9cf,
+        0 6px 12px rgba(120, 58, 96, 0.14);
+      font-size: 18px;
+    }
+    .btn-ctrl:active {
+      box-shadow: 0 1px 0 #dfb9cf;
+    }
+
+    .btn-ctrl-rotate {
+      background: linear-gradient(180deg, #fff1a8 0%, #ffd24d 100%);
+      color: #6b3b00;
+      box-shadow:
+        0 4px 0 #d99b0f,
+        0 6px 12px rgba(204, 136, 0, 0.24);
+    }
+    .btn-ctrl-rotate:active {
+      box-shadow: 0 1px 0 #d99b0f;
+    }
+
+    .btn-ctrl-drop {
+      background: linear-gradient(180deg, #98e6ff 0%, #48bfff 100%);
+      color: #003e66;
+      box-shadow:
+        0 4px 0 #1f8cc7,
+        0 6px 12px rgba(31, 140, 199, 0.24);
+    }
+    .btn-ctrl-drop:active {
+      box-shadow: 0 1px 0 #1f8cc7;
+    }
+
+    .btn-primary-play {
+      background: linear-gradient(180deg, #ff7eb6 0%, #ff4590 100%);
+      color: #ffffff;
+      padding: 12px 28px;
+      border-radius: 20px;
+      font-size: 17px;
+      letter-spacing: 0.02em;
+      box-shadow:
+        0 5px 0 #c72264,
+        0 10px 22px rgba(255, 69, 144, 0.36),
+        inset 0 2px 0 rgba(255, 255, 255, 0.5);
+    }
+    .btn-primary-play:hover {
+      filter: brightness(1.04);
+    }
+    .btn-primary-play:active {
+      box-shadow: 0 2px 0 #c72264;
+    }
+
+    .btn-fever {
+      background: linear-gradient(90deg, #ff5e9e 0%, #ffb347 33%, #78e08f 66%, #54c6ff 100%);
+      background-size: 200% 100%;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(70, 20, 60, 0.45);
+      box-shadow:
+        0 4px 0 rgba(164, 52, 128, 0.45),
+        0 6px 16px rgba(255, 110, 165, 0.38);
+      animation: shimmer 2.2s linear infinite, gentlePulse 1.1s ease-in-out infinite;
+    }
+
+    .btn-fever-dim {
+      background: rgba(235, 214, 227, 0.72);
+      color: #8c6480;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    /* Overlay panels inside board */
+    .board-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+      background: rgba(255, 244, 250, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 15;
+      transition: opacity 0.25s ease;
+    }
+
+    .board-overlay.hidden {
+      display: none;
+    }
+
+    /* Side Prototype Inspector Panel */
+    .lab-panel {
+      width: 100%;
+      max-width: 430px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+    }
+
+    @media (min-width: 768px) {
+      .lab-panel {
+        width: 310px;
+        flex-shrink: 0;
+      }
+    }
+
+    .lab-panel.collapsed-mobile {
+      display: none;
+    }
+    @media (min-width: 768px) {
+      .lab-panel.collapsed-mobile {
+        display: flex;
+      }
+    }
+
+    .mode-chip {
+      border-radius: 12px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1.5px solid var(--border);
+      background: var(--background);
+      color: var(--muted-foreground);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+    }
+    .mode-chip.active {
+      background: linear-gradient(180deg, #ff7eb6 0%, #ff4590 100%);
+      border-color: #ff4590;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(255, 69, 144, 0.28);
+    }
+
+    .mode-chip-stage {
+      border-radius: 12px;
+      padding: 6px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.72);
+      color: #6b3c6e;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .mode-chip-stage.active {
+      background: linear-gradient(180deg, #ff7eb6 0%, #ff4590 100%);
+      color: #fff;
+      border-color: #ff5ca1;
+      box-shadow: 0 3px 8px rgba(255, 69, 144, 0.3);
+    }
+
+    .mini-slot-canvas {
+      display: block;
+      width: 44px;
+      height: 44px;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(160, 100, 140, 0.16);
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    input[type="range"].candy-slider {
+      accent-color: #ff4590;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .legend-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: var(--background);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .hammer-active {
+      box-shadow: 0 0 0 3px #ffb347, 0 6px 20px rgba(255, 160, 40, 0.4) !important;
+      cursor: crosshair !important;
+    }
+
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      padding: 1px 5px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+    }
+
+    .toast-banner {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: linear-gradient(135deg, #4f204e 0%, #82306b 100%);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 6px 16px rgba(79, 32, 78, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 25;
+      white-space: nowrap;
+    }
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== MOBILE GAME STAGE ==================== -->
+    <section class="phone-stage" aria-label="Şeker Blok Oyun Alanı">
+      <!-- Top Bar: Score, Best, Utility Icons -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="candy-pill px-2.5 py-1 flex items-center gap-2">
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9c638b] leading-none">Skor</div>
+              <div id="scoreVal" class="text-lg font-black text-[#471d48] leading-tight tabular-nums">0</div>
+            </div>
+            <div class="w-px h-6 bg-[#e9cadb]"></div>
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9c638b] leading-none">Rekor</div>
+              <div id="bestVal" class="text-sm font-black text-[#7d436e] leading-tight tabular-nums">0</div>
+            </div>
+          </div>
+          <div class="candy-pill px-2.5 py-1 text-center">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9c638b] leading-none">Seviye</div>
+            <div id="levelVal" class="text-base font-black text-[#ff3f8e] leading-tight tabular-nums">1</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnSound" class="btn-candy btn-icon" title="Ses Aç/Kapa" aria-label="Ses Aç/Kapa">🔊</button>
+          <button id="btnPause" class="btn-candy btn-icon" title="Duraklat" aria-label="Duraklat">⏸</button>
+          <button id="btnLabToggle" class="btn-candy btn-icon md:hidden" title="Mekanik Ayarları" aria-label="Mekanik Ayarları">⚙️</button>
+        </div>
+      </div>
+
+      <!-- Mini Goal & Sugar Fever Row -->
+      <div class="candy-pill px-2.5 py-2 flex items-center gap-2.5">
+        <!-- Hold Slot -->
+        <button id="btnHold" class="flex flex-col items-center justify-center rounded-xl bg-[#fff3f8] border border-[#f2cde0] px-1 py-0.5 cursor-pointer hover:bg-[#ffe8f2] active:scale-95 transition shrink-0" title="Parçayı Sakla (C)">
+          <span class="text-[9px] font-black uppercase tracking-wider text-[#9b5b87] leading-none">Sakla</span>
+          <canvas id="holdCanvas" width="44" height="44" class="mini-slot-canvas"></canvas>
+        </button>
+
+        <!-- Center Meters: Level Goal + Fever -->
+        <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-extrabold">
+            <span id="goalText" class="text-[#562758] truncate">🎯 15 şeker patlat</span>
+            <span id="goalCount" class="text-[#ff3f8e] tabular-nums shrink-0">0/15</span>
+          </div>
+          <div class="meter-track">
+            <div id="goalFill" class="meter-fill" style="width:0%; background: linear-gradient(90deg, #ff7eb6, #ff4590);"></div>
+          </div>
+
+          <div class="flex items-center gap-2 mt-0.5">
+            <div class="flex-1 meter-track h-[9px]">
+              <div id="feverFill" class="meter-fill" style="width:0%; background: linear-gradient(90deg, #ffb347, #ff5e9e, #54c6ff);"></div>
+            </div>
+            <button id="btnFever" class="btn-candy btn-fever-dim text-[11px] px-2.5 py-1 rounded-full shrink-0 leading-none" disabled>
+              ✨ Güç
+            </button>
+          </div>
+        </div>
+
+        <!-- Next Slot -->
+        <div class="flex flex-col items-center justify-center rounded-xl bg-[#f3f9ff] border border-[#cfe5fa] px-1 py-0.5 shrink-0">
+          <span class="text-[9px] font-black uppercase tracking-wider text-[#4b7da8] leading-none">Sıradaki</span>
+          <canvas id="nextCanvas" width="44" height="44" class="mini-slot-canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Board Container -->
+      <div class="board-frame" id="boardFrame">
+        <div class="board-inner" id="boardInner">
+          <canvas id="gameCanvas"></canvas>
+          <div id="toastBanner" class="toast-banner"></div>
+
+          <!-- Start Overlay -->
+          <div id="overlayStart" class="board-overlay">
+            <div class="text-4xl mb-1" style="filter: drop-shadow(0 4px 6px rgba(255,69,144,0.28));">🍬</div>
+            <h1 class="text-3xl font-black tracking-tight text-[#4c1c4e] leading-tight">
+              Şeker <span class="text-[#ff3f8e]">Blok</span>
+            </h1>
+            <p class="text-xs font-bold text-[#7c4d73] mt-1 max-w-[260px]">
+              Tetris gibi düşür, <strong>3+ aynı rengi</strong> eşleştir veya <strong>satırı doldur</strong>, zincirleme patlat!
+            </p>
+
+            <!-- Mode Selector inside Start Card -->
+            <div class="grid grid-cols-3 gap-1.5 w-full max-w-[280px] mt-4">
+              <button class="mode-chip-stage" data-mode="zen">🌸 Rahat</button>
+              <button class="mode-chip-stage active" data-mode="classic">🍭 Klasik</button>
+              <button class="mode-chip-stage" data-mode="blitz">⚡ Fırtına</button>
+            </div>
+            <div id="modeDesc" class="text-[11px] font-bold text-[#8d5681] mt-1.5 min-h-[16px]">
+              Dengeli hız • 5 renk • Klasik bloklar
+            </div>
+
+            <button id="btnPlay" class="btn-candy btn-primary-play mt-4 w-full max-w-[220px]">
+              ▶ Oyna
+            </button>
+
+            <div class="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] font-bold text-[#825279]">
+              <span>👆 Kaydır: Taşı</span>
+              <span>✨ Dokun: Döndür</span>
+              <span>⏬ Çift Tık: Bırak</span>
+            </div>
+          </div>
+
+          <!-- Pause Overlay -->
+          <div id="overlayPause" class="board-overlay hidden">
+            <div class="text-4xl mb-1">⏸️</div>
+            <h2 class="text-2xl font-black text-[#4c1c4e]">Mola</h2>
+            <p class="text-xs font-bold text-[#7c4d73] mt-1">Şekerler seni bekliyor!</p>
+            <div class="flex flex-col gap-2.5 mt-5 w-full max-w-[200px]">
+              <button id="btnResume" class="btn-candy btn-primary-play">▶ Devam Et</button>
+              <button id="btnRestartPause" class="btn-candy btn-ctrl text-sm font-black h-10">↺ Baştan Başla</button>
+            </div>
+          </div>
+
+          <!-- Game Over Overlay -->
+          <div id="overlayOver" class="board-overlay hidden">
+            <div class="text-4xl mb-1">🎉</div>
+            <h2 class="text-2xl font-black text-[#4c1c4e]">Harika Oyun!</h2>
+            <div class="grid grid-cols-2 gap-2 w-full max-w-[240px] mt-3">
+              <div class="candy-pill p-2.5">
+                <div class="text-[10px] font-extrabold uppercase text-[#9c638b]">Skor</div>
+                <div id="finalScore" class="text-xl font-black text-[#ff3f8e] tabular-nums">0</div>
+              </div>
+              <div class="candy-pill p-2.5">
+                <div class="text-[10px] font-extrabold uppercase text-[#9c638b]">Maks Kombo</div>
+                <div id="finalCombo" class="text-xl font-black text-[#ff9f1c] tabular-nums">×1</div>
+              </div>
+              <div class="candy-pill p-2.5">
+                <div class="text-[10px] font-extrabold uppercase text-[#9c638b]">Patlatılan</div>
+                <div id="finalPopped" class="text-lg font-black text-[#26b67c] tabular-nums">0</div>
+              </div>
+              <div class="candy-pill p-2.5">
+                <div class="text-[10px] font-extrabold uppercase text-[#9c638b]">Satır</div>
+                <div id="finalLines" class="text-lg font-black text-[#2c8fe8] tabular-nums">0</div>
+              </div>
+            </div>
+            <button id="btnRestart" class="btn-candy btn-primary-play mt-5 w-full max-w-[220px]">
+              ↺ Tekrar Oyna
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thumb-Friendly Mobile Action Controls -->
+      <div class="grid grid-cols-5 gap-2" aria-label="Oyun Kontrolleri">
+        <button id="btnLeft" class="btn-candy btn-ctrl" aria-label="Sola">◀</button>
+        <button id="btnRotate" class="btn-candy btn-ctrl btn-ctrl-rotate" aria-label="Döndür">↻</button>
+        <button id="btnDown" class="btn-candy btn-ctrl" aria-label="Aşağı">▼</button>
+        <button id="btnRight" class="btn-candy btn-ctrl" aria-label="Sağa">▶</button>
+        <button id="btnDrop" class="btn-candy btn-ctrl btn-ctrl-drop" aria-label="Hızlı Bırak">⤓</button>
+      </div>
+
+      <!-- Power-up Mini Toolbar -->
+      <div class="flex items-center justify-between gap-2 text-[11px] font-extrabold text-[#6d3e6a]">
+        <button id="btnHammer" class="candy-pill px-3 py-1.5 flex items-center gap-1.5 cursor-pointer hover:bg-white active:scale-95 transition">
+          <span>🔨</span>
+          <span>Kırıcı</span>
+          <span id="hammerCount" class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#ff4590] text-white text-[10px] font-black tabular-nums">2</span>
+        </button>
+        <div id="statusBadge" class="candy-pill px-3 py-1.5 flex items-center gap-1.5 text-[#7c4575]">
+          <span>🍬</span>
+          <span id="comboStatus">Hazır!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PROTOTYPE MECHANICS LAB ==================== -->
+    <aside id="labPanel" class="lab-panel collapsed-mobile" aria-label="Prototip Mekanik Laboratuvarı">
+      <div class="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+        <div>
+          <h2 class="text-sm font-black tracking-tight text-[var(--foreground)]">Mekanik Laboratuvarı</h2>
+          <p class="text-[11px] text-[var(--muted-foreground)]">Akışı ve hissi anlık test et</p>
+        </div>
+        <button id="btnLabClose" class="md:hidden text-xs font-bold px-2.5 py-1 rounded-lg border border-[var(--border)] text-[var(--foreground)]">Kapat</button>
+      </div>
+
+      <!-- Mode Preset -->
+      <div class="space-y-1.5">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">Oyun Modu</div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button class="mode-chip" data-mode="zen">🌸 Rahat</button>
+          <button class="mode-chip active" data-mode="classic">🍭 Klasik</button>
+          <button class="mode-chip" data-mode="blitz">⚡ Fırtına</button>
+        </div>
+      </div>
+
+      <!-- Live Sliders / Toggles -->
+      <div class="space-y-3 pt-1">
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1">
+            <span class="text-[var(--muted-foreground)]">Düşüş Hızı</span>
+            <span id="speedReadout" class="font-mono tabular-nums text-[var(--foreground)]">1.0×</span>
+          </div>
+          <input id="speedSlider" type="range" min="0.4" max="2.2" step="0.1" value="1.0" class="candy-slider" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div class="space-y-1">
+            <div class="text-[11px] font-bold text-[var(--muted-foreground)]">Renk Sayısı</div>
+            <div class="grid grid-cols-2 gap-1">
+              <button class="mode-chip" data-colors="4">4 Renk</button>
+              <button class="mode-chip active" data-colors="5">5 Renk</button>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="text-[11px] font-bold text-[var(--muted-foreground)]">Eşleşme</div>
+            <div class="grid grid-cols-2 gap-1">
+              <button class="mode-chip active" data-match="3">3'lü</button>
+              <button class="mode-chip" data-match="4">4'lü</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="text-[11px] font-bold text-[var(--muted-foreground)]">Blok Şekilleri</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button class="mode-chip" data-shapes="mixed">Karışık (2-4 blok)</button>
+            <button class="mode-chip active" data-shapes="classic">Klasik (4 blok)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Prototype Test Actions -->
+      <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">Hızlı Test Butonları</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btnTestRainbow" class="text-xs font-bold py-2 px-2 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:opacity-85 cursor-pointer text-[var(--foreground)]">🌈 Renk Bombası</button>
+          <button id="btnTestFillRow" class="text-xs font-bold py-2 px-2 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:opacity-85 cursor-pointer text-[var(--foreground)]">💥 Bomba Bırak</button>
+        </div>
+        <button id="btnTestReset" class="w-full text-xs font-bold py-2 px-2 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:opacity-85 cursor-pointer text-[var(--foreground)]">↺ Tahtayı Sıfırla</button>
+      </div>
+
+      <!-- Special Candy Guide -->
+      <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">Özel Şekerler</div>
+        <div class="grid grid-cols-1 gap-1.5 text-[var(--foreground)]">
+          <div class="legend-dot"><span>➡️</span><span><strong>4'lü Çizgi:</strong> Tüm satırı/sütunu temizler</span></div>
+          <div class="legend-dot"><span>💣</span><span><strong>L / T / Küme:</strong> 3×3 şeker bombası</span></div>
+          <div class="legend-dot"><span>🌈</span><span><strong>5'li Sıra:</strong> Bir rengi komple patlatır</span></div>
+          <div class="legend-dot"><span>📏</span><span><strong>Tam Satır:</strong> Tetris satırı bonusu + Ateş</span></div>
+        </div>
+      </div>
+
+      <!-- Accessibility Legend -->
+      <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">Renk-Kör Dostu Şekiller</div>
+        <div class="flex flex-wrap gap-1.5 text-[11px] font-bold text-[var(--foreground)]">
+          <span class="legend-dot">❤️ Çilek</span>
+          <span class="legend-dot">⭐ Limon</span>
+          <span class="legend-dot">🍃 Nane</span>
+          <span class="legend-dot">💎 Y.Mersini</span>
+          <span class="legend-dot">🍇 Üzüm</span>
+        </div>
+      </div>
+
+      <!-- Desktop Keys -->
+      <div class="hidden md:flex flex-wrap items-center gap-1.5 pt-2 border-t border-[var(--border)] text-[11px] text-[var(--muted-foreground)]">
+        <span class="keycap">←</span><span class="keycap">→</span><span>Taşı</span>
+        <span class="keycap">↑</span><span>Döndür</span>
+        <span class="keycap">↓</span><span>Hızlı</span>
+        <span class="keycap">Space</span><span>Bırak</span>
+        <span class="keycap">C</span><span>Sakla</span>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // ==================== CONSTANTS & PALETTE ====================
+    const COLS = 8;
+    const ROWS = 12;
+
+    // Distinct vibrant colors + unique silhouettes for 7-to-70 readability & color-blind accessibility
+    const CANDIES = [
+      {
+        id: 0,
+        name: 'Çilek',
+        base: '#ff4d7d',
+        light: '#ff9cb5',
+        dark: '#b91d4f',
+        glow: 'rgba(255, 77, 125, 0.55)',
+        shape: 'heart'
+      },
+      {
+        id: 1,
+        name: 'Limon',
+        base: '#ffc42e',
+        light: '#fff0a6',
+        dark: '#c47f00',
+        glow: 'rgba(255, 196, 46, 0.55)',
+        shape: 'star'
+      },
+      {
+        id: 2,
+        name: 'Nane',
+        base: '#34d186',
+        light: '#a4f5cc',
+        dark: '#0f8650',
+        glow: 'rgba(52, 209, 134, 0.55)',
+        shape: 'leaf'
+      },
+      {
+        id: 3,
+        name: 'Yaban Mersini',
+        base: '#3fa9ff',
+        light: '#aee0ff',
+        dark: '#1462b8',
+        glow: 'rgba(63, 169, 255, 0.55)',
+        shape: 'diamond'
+      },
+      {
+        id: 4,
+        name: 'Üzüm',
+        base: '#a864ff',
+        light: '#dfc2ff',
+        dark: '#6324b8',
+        glow: 'rgba(168, 100, 255, 0.55)',
+        shape: 'berry'
+      }
+    ];
+
+    const CLASSIC_SHAPES = [
+      [[0, 0], [1, 0], [0, 1], [1, 1]], // O
+      [[0, 1], [1, 1], [2, 1], [3, 1]], // I
+      [[1, 0], [0, 1], [1, 1], [2, 1]], // T
+      [[0, 0], [0, 1], [1, 1], [2, 1]], // J
+      [[2, 0], [0, 1], [1, 1], [2, 1]], // L
+      [[1, 0], [2, 0], [0, 1], [1, 1]], // S
+      [[0, 0], [1, 0], [1, 1], [2, 1]], // Z
+    ];
+
+    const MIXED_SHAPES = [
+      [[0, 0], [1, 0]],                 // Domino H
+      [[0, 0], [0, 1]],                 // Domino V
+      [[0, 0], [1, 0], [2, 0]],         // Triomino I
+      [[0, 0], [0, 1], [1, 1]],         // Triomino L
+      [[0, 0], [1, 0], [0, 1], [1, 1]], // O
+      [[1, 0], [0, 1], [1, 1], [2, 1]], // T
+      [[0, 0], [0, 1], [1, 1], [2, 1]], // J
+      [[2, 0], [0, 1], [1, 1], [2, 1]], // L
+      [[1, 0], [2, 0], [0, 1], [1, 1]], // S
+    ];
+
+    const MODE_PRESETS = {
+      zen: {
+        label: 'Rahat',
+        desc: 'Yavaş akış • 4 renk • Dost canlısı 2-4 blok',
+        colors: 4,
+        matchMin: 3,
+        shapes: 'mixed',
+        baseDropMs: 1180,
+        speedMult: 0.8
+      },
+      classic: {
+        label: 'Klasik',
+        desc: 'Dengeli hız • 5 renk • Klasik bloklar',
+        colors: 5,
+        matchMin: 3,
+        shapes: 'classic',
+        baseDropMs: 820,
+        speedMult: 1.0
+      },
+      blitz: {
+        label: 'Fırtına',
+        desc: 'Hızlı aksiyon • 5 renk • Bol özel şeker!',
+        colors: 5,
+        matchMin: 3,
+        shapes: 'classic',
+        baseDropMs: 490,
+        speedMult: 1.3
+      }
+    };
+
+    const COMBO_WORDS = [
+      '', 'TATLI!', 'HARİKA!', 'SÜPER!', 'EFSANE!', 'ŞEKER FIRTINASI!', 'İNANILMAZ!'
+    ];
+
+    // ==================== AUDIO ENGINE (Web Audio API) ====================
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      unlock() {
+        if (!this.enabled) return;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      tone(freq, dur = 0.09, type = 'sine', gainVal = 0.08, delay = 0, slideTo = null) {
+        if (!this.enabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const t0 = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t0);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+        }
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.linearRampToValueAtTime(gainVal, t0 + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.02);
+      }
+
+      move() { this.tone(340, 0.045, 'triangle', 0.04, 0, 400); }
+      rotate() { this.tone(480, 0.07, 'sine', 0.055, 0, 660); }
+      land() { this.tone(180, 0.09, 'triangle', 0.09, 0, 95); }
+      hold() { this.tone(420, 0.08, 'sine', 0.055, 0, 560); }
+      hammer() {
+        this.tone(240, 0.14, 'square', 0.07, 0, 80);
+        this.tone(720, 0.12, 'triangle', 0.07, 0.03, 300);
+      }
+
+      pop(combo = 1) {
+        // Cheerful major pentatonic ascending glockenspiel chimes
+        const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.5];
+        const idx = Math.min(scale.length - 1, Math.max(0, combo - 1));
+        const root = scale[idx];
+        this.tone(root, 0.16, 'sine', 0.095, 0, root * 1.03);
+        this.tone(root * 1.5, 0.18, 'triangle', 0.055, 0.045);
+      }
+
+      special() {
+        this.tone(440, 0.12, 'triangle', 0.09, 0, 880);
+        this.tone(660, 0.15, 'sine', 0.09, 0.05, 1320);
+        this.tone(880, 0.22, 'sine', 0.07, 0.1, 1760);
+      }
+
+      rowClear() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          this.tone(f, 0.18, 'triangle', 0.085, i * 0.045);
+        });
+      }
+
+      levelUp() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+          this.tone(f, 0.24, 'sine', 0.09, i * 0.065);
+        });
+      }
+
+      gameOver() {
+        [440, 392, 349.23, 293.66].forEach((f, i) => {
+          this.tone(f, 0.22, 'triangle', 0.07, i * 0.09);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    // ==================== STATE ====================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const holdCanvas = document.getElementById('holdCanvas');
+    const holdCtx = holdCanvas.getContext('2d');
+    const nextCanvas = document.getElementById('nextCanvas');
+    const nextCtx = nextCanvas.getContext('2d');
+
+    let boardWidth = 320;
+    let boardHeight = 480;
+    let cellSize = 40;
+    let uidCounter = 1;
+
+    const config = {
+      mode: 'classic',
+      colorCount: 5,
+      matchMin: 3,
+      shapePool: 'classic',
+      speedMult: 1.0,
+    };
+
+    // Each board cell is either null or:
+    // { uid, color, special: null|'row'|'col'|'bomb'|'rainbow', yOffset, scaleX, scaleY, popTimer, glow }
+    let grid = [];
+    let current = null;
+    let nextPiece = null;
+    let holdPiece = null;
+    let canHold = true;
+
+    let phase = 'start'; // 'start' | 'playing' | 'paused' | 'resolving' | 'gameover'
+    let score = 0;
+    let bestScore = parseInt(localStorage.getItem('sekerBlokBest') || '0', 10) || 0;
+    let level = 1;
+    let poppedTotal = 0;
+    let linesTotal = 0;
+    let maxCombo = 1;
+    let currentCombo = 0;
+    let fever = 0; // 0..100
+    let hammers = 2;
+    let hammerMode = false;
+
+    let goalTarget = 15;
+    let goalProgress = 0;
+    let goalType = 'pop'; // 'pop' | 'lines'
+
+    let dropTimer = 0;
+    let lockTimer = 0;
+    let softDropping = false;
+    let lastTime = 0;
+    let elapsed = 0;
+
+    // Visual FX collections
+    let particles = [];
+    let rings = [];
+    let beams = [];
+    let arcs = [];
+    let floatingTexts = [];
+    let shakePower = 0;
+    let hitStop = 0;
+
+    // Resolving animation queue
+    let pendingPops = null; // { cells: Set of "x,y", timer, duration, isFullRows: [], triggerRainbowColor }
+    let fallingAnim = false;
+    let toastTimeout = null;
+
+    // ==================== HELPERS ====================
+    function emptyGrid() {
+      return Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+    }
+
+    function makeCell(color, special = null) {
+      return {
+        uid: uidCounter++,
+        color,
+        special,
+        yOffset: 0,
+        vy: 0,
+        scaleX: 1,
+        scaleY: 1,
+        popScale: 1,
+        popping: false,
+        flash: 0,
+        spawnPop: 1
+      };
+    }
+
+    function randomColor() {
+      return Math.floor(Math.random() * config.colorCount);
+    }
+
+    function createPiece(forceSpecial = null) {
+      if (forceSpecial === 'rainbow') {
+        return {
+          blocks: [{ dx: 0, dy: 0, color: 0, special: 'rainbow' }],
+          x: Math.floor(COLS / 2) - 1,
+          y: 0,
+          visualX: Math.floor(COLS / 2) - 1,
+          visualY: -0.6,
+          dropSquash: 0
+        };
+      }
+      if (forceSpecial === 'bomb') {
+        return {
+          blocks: [{ dx: 0, dy: 0, color: randomColor(), special: 'bomb' }],
+          x: Math.floor(COLS / 2) - 1,
+          y: 0,
+          visualX: Math.floor(COLS / 2) - 1,
+          visualY: -0.6,
+          dropSquash: 0
+        };
+      }
+
+      const pool = config.shapePool === 'mixed' ? MIXED_SHAPES : CLASSIC_SHAPES;
+      const shape = pool[Math.floor(Math.random() * pool.length)];
+
+      // Make pieces fun & combo-friendly: 55% chance to have a pair of matching colors inside the piece!
+      const primary = randomColor();
+      const blocks = shape.map(([dx, dy], idx) => {
+        let color;
+        if (Math.random() < 0.48) {
+          color = primary;
+        } else {
+          color = randomColor();
+        }
+        // In blitz mode slightly higher chance of special candies on spawn
+        let special = null;
+        if (config.mode === 'blitz' && idx === 0 && Math.random() < 0.14) {
+          special = Math.random() < 0.5 ? 'row' : 'bomb';
+        }
+        return { dx, dy, color, special };
+      });
+
+      const minX = Math.min(...blocks.map(b => b.dx));
+      const maxX = Math.max(...blocks.map(b => b.dx));
+      const width = maxX - minX + 1;
+      const startX = Math.floor((COLS - width) / 2) - minX;
+
+      return {
+        blocks,
+        x: startX,
+        y: 0,
+        visualX: startX,
+        visualY: -0.4,
+        dropSquash: 0
+      };
+    }
+
+    function normalizeBlocks(blocks) {
+      const minX = Math.min(...blocks.map(b => b.dx));
+      const minY = Math.min(...blocks.map(b => b.dy));
+      return blocks.map(b => ({ ...b, dx: b.dx - minX, dy: b.dy - minY }));
+    }
+
+    function collides(blocks, px, py) {
+      for (const b of blocks) {
+        const x = px + b.dx;
+        const y = py + b.dy;
+        if (x < 0 || x >= COLS || y >= ROWS) return true;
+        if (y >= 0 && grid[y][x] !== null) return true;
+      }
+      return false;
+    }
+
+    function getGhostY(piece) {
+      let gy = piece.y;
+      while (!collides(piece.blocks, piece.x, gy + 1)) {
+        gy++;
+      }
+      return gy;
+    }
+
+    function checkGhostTriggersMatch(piece, gy) {
+      if (!piece) return false;
+      if (piece.blocks.some(b => b.special === 'rainbow')) return true;
+      const saved = [];
+      for (const b of piece.blocks) {
+        const x = piece.x + b.dx;
+        const y = gy + b.dy;
+        if (y >= 0 && y < ROWS && x >= 0 && x < COLS && grid[y][x] === null) {
+          grid[y][x] = { color: b.color, special: b.special };
+          saved.push([x, y]);
+        }
+      }
+      const { matchedCells } = findMatchesAndRows();
+      for (const [x, y] of saved) {
+        grid[y][x] = null;
+      }
+      return matchedCells.size > 0;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    // ==================== LEVEL & GOALS ====================
+    function setupGoalForLevel(lv) {
+      if (lv % 3 === 0) {
+        goalType = 'lines';
+        goalTarget = 2 + Math.floor(lv / 4);
+      } else {
+        goalType = 'pop';
+        goalTarget = 14 + (lv - 1) * 8;
+      }
+      goalProgress = 0;
+    }
+
+    function advanceGoal(popCount, rowCount) {
+      if (goalType === 'pop') {
+        goalProgress += popCount;
+      } else {
+        goalProgress += rowCount;
+      }
+      if (goalProgress >= goalTarget) {
+        level++;
+        hammers = Math.min(5, hammers + 1);
+        score += level * 150;
+        if (score > bestScore) {
+          bestScore = score;
+          localStorage.setItem('sekerBlokBest', String(bestScore));
+        }
+        setupGoalForLevel(level);
+        sfx.levelUp();
+        showToast(`🎊 Seviye ${level}! +1 Kırıcı`);
+        spawnConfetti(boardWidth / 2, boardHeight * 0.35, 36);
+        addFloatingText(boardWidth / 2, boardHeight * 0.38, `SEVİYE ${level}!`, '#ff3f8e', 26);
+
+        // Give breathing room: gently pop the bottom row sparkles on level up if board is high
+        const highest = getHighestOccupiedRow();
+        if (highest <= 5) {
+          for (let x = 0; x < COLS; x++) {
+            const c = grid[ROWS - 1][x];
+            if (c) {
+              spawnCandyBurst(x, ROWS - 1, c.color, 5);
+              grid[ROWS - 1][x] = null;
+            }
+          }
+          applyColumnGravity();
+        }
+      }
+    }
+
+    function getHighestOccupiedRow() {
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          if (grid[y][x]) return y;
+        }
+      }
+      return ROWS;
+    }
+
+    // ==================== CONTROLS & ACTIONS ====================
+    function movePiece(dx) {
+      if (phase !== 'playing' || !current) return false;
+      if (!collides(current.blocks, current.x + dx, current.y)) {
+        current.x += dx;
+        sfx.move();
+        return true;
+      }
+      return false;
+    }
+
+    function rotatePiece() {
+      if (phase !== 'playing' || !current) return false;
+      if (current.blocks.length === 1) {
+        // Single special candy: gentle bounce feedback
+        current.dropSquash = 0.18;
+        sfx.rotate();
+        return false;
+      }
+      // Rotate 90° clockwise around bounding center
+      const maxX = Math.max(...current.blocks.map(b => b.dx));
+      const maxY = Math.max(...current.blocks.map(b => b.dy));
+      const raw = current.blocks.map(b => ({
+        ...b,
+        dx: maxY - b.dy,
+        dy: b.dx
+      }));
+      const rotated = normalizeBlocks(raw);
+
+      // Wall kick offsets (friendly for 7-70!)
+      const kicks = [0, -1, 1, -2, 2];
+      for (const kx of kicks) {
+        if (!collides(rotated, current.x + kx, current.y)) {
+          current.blocks = rotated;
+          current.x += kx;
+          current.dropSquash = 0.16;
+          sfx.rotate();
+          return true;
+        }
+      }
+      // Try nudge up 1 if tight on floor
+      if (!collides(rotated, current.x, current.y - 1)) {
+        current.blocks = rotated;
+        current.y -= 1;
+        current.dropSquash = 0.16;
+        sfx.rotate();
+        return true;
+      }
+      return false;
+    }
+
+    function hardDrop() {
+      if (phase !== 'playing' || !current) return;
+      const gy = getGhostY(current);
+      const dist = gy - current.y;
+      if (dist > 0) {
+        score += dist * 2;
+        // Trail sparkles
+        for (const b of current.blocks) {
+          const cx = (current.x + b.dx + 0.5) * cellSize;
+          const cy = (current.y + b.dy + 0.5) * cellSize;
+          const col = b.special === 'rainbow' ? '#ff7eb6' : CANDIES[b.color].light;
+          for (let i = 0; i < 2; i++) {
+            particles.push({
+              x: cx + (Math.random() - 0.5) * cellSize * 0.6,
+              y: cy + Math.random() * dist * cellSize * 0.85,
+              vx: (Math.random() - 0.5) * 35,
+              vy: -30 - Math.random() * 40,
+              r: 2.5 + Math.random() * 3,
+              color: col,
+              alpha: 0.9,
+              life: 0.35 + Math.random() * 0.2,
+              maxLife: 0.55,
+              shape: 'dot'
+            });
+          }
+        }
+      }
+      current.y = gy;
+      current.visualY = gy;
+      shakePower = Math.max(shakePower, 4);
+      lockCurrentPiece();
+    }
+
+    function holdCurrent() {
+      if (phase !== 'playing' || !current || !canHold) return;
+      sfx.hold();
+      const swapped = {
+        blocks: normalizeBlocks(current.blocks.map(b => ({ ...b }))),
+        x: 0, y: 0, visualX: 0, visualY: 0, dropSquash: 0
+      };
+      if (!holdPiece) {
+        holdPiece = swapped;
+        current = nextPiece || createPiece();
+        nextPiece = createPiece();
+      } else {
+        const temp = holdPiece;
+        holdPiece = swapped;
+        current = temp;
+      }
+      const maxX = Math.max(...current.blocks.map(b => b.dx));
+      current.x = Math.floor((COLS - (maxX + 1)) / 2);
+      current.y = 0;
+      current.visualX = current.x;
+      current.visualY = -0.35;
+      canHold = false;
+      drawMiniSlot(holdCtx, holdPiece);
+      drawMiniSlot(nextCtx, nextPiece);
+    }
+
+    function activateFever() {
+      if (fever < 100 || (phase !== 'playing' && phase !== 'resolving')) return;
+      fever = 0;
+      sfx.special();
+      // Reward: convert next piece into a Rainbow Color Bomb & give immediate celebration
+      nextPiece = createPiece('rainbow');
+      drawMiniSlot(nextCtx, nextPiece);
+      spawnConfetti(boardWidth / 2, boardHeight * 0.45, 28);
+      addFloatingText(boardWidth / 2, boardHeight * 0.4, '🌈 GÖKKUŞAĞI HAZIR!', '#ff3f8e', 20);
+      showToast('✨ Sıradaki şeker: Gökkuşağı Bombası!');
+      updateHUD();
+    }
+
+    function toggleHammerMode() {
+      if (phase !== 'playing') return;
+      if (hammers <= 0) {
+        showToast('Seviye atlayarak kırıcı kazan!');
+        return;
+      }
+      hammerMode = !hammerMode;
+      const frame = document.getElementById('boardFrame');
+      frame.classList.toggle('hammer-active', hammerMode);
+      if (hammerMode) {
+        showToast('🔨 Patlatmak istediğin şekere dokun!');
+      }
+    }
+
+    function useHammerAt(gx, gy) {
+      if (!hammerMode || hammers <= 0 || phase !== 'playing') return false;
+      if (gx < 0 || gx >= COLS || gy < 0 || gy >= ROWS) return false;
+      const cell = grid[gy][gx];
+      if (!cell) return false;
+
+      hammers--;
+      hammerMode = false;
+      document.getElementById('boardFrame').classList.remove('hammer-active');
+      sfx.hammer();
+      shakePower = Math.max(shakePower, 7);
+
+      const toPop = new Set([`${gx},${gy}`]);
+      expandSpecials(toPop, cell.special === 'rainbow' ? findMostCommonColor() : null);
+      beginPopAnimation(toPop, [], null);
+      updateHUD();
+      return true;
+    }
+
+    // ==================== LOCKING, MATCHING & CASCADES ====================
+    function lockCurrentPiece() {
+      if (!current) return;
+      let droppedRainbowPos = null;
+      let droppedColor = 0;
+
+      for (const b of current.blocks) {
+        const x = current.x + b.dx;
+        const y = current.y + b.dy;
+        if (y < 0) {
+          triggerGameOver();
+          return;
+        }
+        const cell = makeCell(b.color, b.special);
+        cell.scaleX = 1.28;
+        cell.scaleY = 0.72; // juicy squash on impact!
+        grid[y][x] = cell;
+        if (b.special === 'rainbow') {
+          droppedRainbowPos = { x, y };
+          // Pick color of cell directly beneath it, or most common color
+          if (y + 1 < ROWS && grid[y + 1][x] && grid[y + 1][x].special !== 'rainbow') {
+            droppedColor = grid[y + 1][x].color;
+          } else {
+            droppedColor = findMostCommonColor();
+          }
+        }
+      }
+
+      sfx.land();
+      current = null;
+      canHold = true;
+      currentCombo = 0;
+
+      if (droppedRainbowPos) {
+        // Trigger rainbow blast immediately!
+        const toPop = new Set([`${droppedRainbowPos.x},${droppedRainbowPos.y}`]);
+        for (let y = 0; y < ROWS; y++) {
+          for (let x = 0; x < COLS; x++) {
+            if (grid[y][x] && grid[y][x].color === droppedColor) {
+              toPop.add(`${x},${y}`);
+            }
+          }
+        }
+        addArcsFrom(droppedRainbowPos.x, droppedRainbowPos.y, toPop, droppedColor);
+        sfx.special();
+        shakePower = Math.max(shakePower, 10);
+        beginPopAnimation(toPop, [], droppedColor);
+        return;
+      }
+
+      resolveBoardMatches();
+    }
+
+    function findMostCommonColor() {
+      const counts = Array(config.colorCount).fill(0);
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const c = grid[y][x];
+          if (c && c.special !== 'rainbow') counts[c.color]++;
+        }
+      }
+      let bestC = 0;
+      for (let i = 1; i < counts.length; i++) {
+        if (counts[i] > counts[bestC]) bestC = i;
+      }
+      return bestC;
+    }
+
+    function findMatchesAndRows() {
+      const minLen = config.matchMin;
+      const horizRuns = [];
+      const vertRuns = [];
+      const matchedCells = new Set();
+      const fullRows = [];
+
+      // 1. Horizontal color runs
+      for (let y = 0; y < ROWS; y++) {
+        let runStart = 0;
+        let runColor = grid[y][0] && grid[y][0].special !== 'rainbow' ? grid[y][0].color : -1;
+        for (let x = 1; x <= COLS; x++) {
+          const cell = x < COLS ? grid[y][x] : null;
+          const col = cell && cell.special !== 'rainbow' ? cell.color : -1;
+          if (col !== -1 && col === runColor) {
+            continue;
+          } else {
+            const len = x - runStart;
+            if (runColor !== -1 && len >= minLen) {
+              const cells = [];
+              for (let k = runStart; k < x; k++) {
+                cells.push({ x: k, y });
+                matchedCells.add(`${k},${y}`);
+              }
+              horizRuns.push({ cells, color: runColor, len });
+            }
+            runStart = x;
+            runColor = col;
+          }
+        }
+      }
+
+      // 2. Vertical color runs
+      for (let x = 0; x < COLS; x++) {
+        let runStart = 0;
+        let runColor = grid[0][x] && grid[0][x].special !== 'rainbow' ? grid[0][x].color : -1;
+        for (let y = 1; y <= ROWS; y++) {
+          const cell = y < ROWS ? grid[y][x] : null;
+          const col = cell && cell.special !== 'rainbow' ? cell.color : -1;
+          if (col !== -1 && col === runColor) {
+            continue;
+          } else {
+            const len = y - runStart;
+            if (runColor !== -1 && len >= minLen) {
+              const cells = [];
+              for (let k = runStart; k < y; k++) {
+                cells.push({ x, y: k });
+                matchedCells.add(`${x},${k}`);
+              }
+              vertRuns.push({ cells, color: runColor, len });
+            }
+            runStart = y;
+            runColor = col;
+          }
+        }
+      }
+
+      // 3. Full Tetris Rows!
+      for (let y = 0; y < ROWS; y++) {
+        let full = true;
+        for (let x = 0; x < COLS; x++) {
+          if (!grid[y][x]) {
+            full = false;
+            break;
+          }
+        }
+        if (full) {
+          fullRows.push(y);
+          for (let x = 0; x < COLS; x++) {
+            matchedCells.add(`${x},${y}`);
+          }
+        }
+      }
+
+      // 4. Determine Special Candy spawns (before clearing!)
+      const spawns = [];
+      const hSet = new Set();
+      horizRuns.forEach(r => r.cells.forEach(c => hSet.add(`${c.x},${c.y}`)));
+      const vSet = new Set();
+      vertRuns.forEach(r => r.cells.forEach(c => vSet.add(`${c.x},${c.y}`)));
+
+      // Intersections (L / T) => Bomb
+      for (const key of hSet) {
+        if (vSet.has(key)) {
+          const [x, y] = key.split(',').map(Number);
+          if (grid[y][x]) {
+            spawns.push({ x, y, color: grid[y][x].color, special: 'bomb' });
+          }
+        }
+      }
+
+      // Straight 5+ => Rainbow, 4 => Striped
+      for (const run of horizRuns) {
+        if (run.len >= 5) {
+          const mid = run.cells[Math.floor(run.len / 2)];
+          spawns.push({ x: mid.x, y: mid.y, color: run.color, special: 'rainbow' });
+        } else if (run.len === 4) {
+          const mid = run.cells[1];
+          if (!spawns.some(s => s.x === mid.x && s.y === mid.y)) {
+            spawns.push({ x: mid.x, y: mid.y, color: run.color, special: 'row' });
+          }
+        }
+      }
+      for (const run of vertRuns) {
+        if (run.len >= 5) {
+          const mid = run.cells[Math.floor(run.len / 2)];
+          spawns.push({ x: mid.x, y: mid.y, color: run.color, special: 'rainbow' });
+        } else if (run.len === 4) {
+          const mid = run.cells[1];
+          if (!spawns.some(s => s.x === mid.x && s.y === mid.y)) {
+            spawns.push({ x: mid.x, y: mid.y, color: run.color, special: 'col' });
+          }
+        }
+      }
+
+      return { matchedCells, fullRows, spawns };
+    }
+
+    function expandSpecials(toPop, rainbowTarget = null) {
+      const processed = new Set();
+      let queue = Array.from(toPop);
+      while (queue.length > 0) {
+        const key = queue.pop();
+        if (processed.has(key)) continue;
+        processed.add(key);
+
+        const [x, y] = key.split(',').map(Number);
+        const cell = grid[y] && grid[y][x];
+        if (!cell || !cell.special) continue;
+
+        const extras = [];
+        if (cell.special === 'row') {
+          beams.push({ type: 'row', idx: y, color: CANDIES[cell.color].base, life: 0.34, maxLife: 0.34 });
+          sfx.special();
+          for (let cx = 0; cx < COLS; cx++) extras.push(`${cx},${y}`);
+        } else if (cell.special === 'col') {
+          beams.push({ type: 'col', idx: x, color: CANDIES[cell.color].base, life: 0.34, maxLife: 0.34 });
+          sfx.special();
+          for (let cy = 0; cy < ROWS; cy++) extras.push(`${x},${cy}`);
+        } else if (cell.special === 'bomb') {
+          rings.push({
+            x: (x + 0.5) * cellSize,
+            y: (y + 0.5) * cellSize,
+            r: cellSize * 0.25,
+            maxR: cellSize * 2.15,
+            color: CANDIES[cell.color].base,
+            life: 0.36,
+            maxLife: 0.36
+          });
+          sfx.special();
+          shakePower = Math.max(shakePower, 9);
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              const nx = x + dx, ny = y + dy;
+              if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS && grid[ny][nx]) {
+                extras.push(`${nx},${ny}`);
+              }
+            }
+          }
+        } else if (cell.special === 'rainbow') {
+          const targetCol = rainbowTarget !== null ? rainbowTarget : findMostCommonColor();
+          const targets = new Set();
+          for (let cy = 0; cy < ROWS; cy++) {
+            for (let cx = 0; cx < COLS; cx++) {
+              if (grid[cy][cx] && grid[cy][cx].color === targetCol) {
+                const k = `${cx},${cy}`;
+                extras.push(k);
+                targets.add(k);
+              }
+            }
+          }
+          addArcsFrom(x, y, targets, targetCol);
+          sfx.special();
+        }
+
+        for (const ek of extras) {
+          if (!toPop.has(ek)) {
+            toPop.add(ek);
+            queue.push(ek);
+          }
+        }
+      }
+    }
+
+    function addArcsFrom(sx, sy, targets, colorIdx) {
+      const col = CANDIES[colorIdx].base;
+      targets.forEach(k => {
+        const [tx, ty] = k.split(',').map(Number);
+        if (tx === sx && ty === sy) return;
+        arcs.push({
+          x1: (sx + 0.5) * cellSize,
+          y1: (sy + 0.5) * cellSize,
+          x2: (tx + 0.5) * cellSize,
+          y2: (ty + 0.5) * cellSize,
+          color: col,
+          life: 0.36,
+          maxLife: 0.36
+        });
+      });
+    }
+
+    function resolveBoardMatches() {
+      const { matchedCells, fullRows, spawns } = findMatchesAndRows();
+      if (matchedCells.size === 0) {
+        // Done cascading — spawn next piece!
+        spawnNextPiece();
+        return;
+      }
+
+      expandSpecials(matchedCells);
+      beginPopAnimation(matchedCells, fullRows, null, spawns);
+    }
+
+    function beginPopAnimation(toPop, fullRows = [], rainbowColor = null, spawns = []) {
+      phase = 'resolving';
+      currentCombo++;
+      maxCombo = Math.max(maxCombo, currentCombo);
+
+      // Don't erase spawn anchor cell visually—let it flash & transform!
+      const spawnKeys = new Set(spawns.map(s => `${s.x},${s.y}`));
+
+      toPop.forEach(k => {
+        const [x, y] = k.split(',').map(Number);
+        const c = grid[y] && grid[y][x];
+        if (c && !spawnKeys.has(k)) {
+          c.popping = true;
+          c.flash = 1;
+        }
+      });
+
+      fullRows.forEach(ry => {
+        beams.push({ type: 'row', idx: ry, color: '#ffcf40', life: 0.4, maxLife: 0.4 });
+      });
+
+      pendingPops = {
+        cells: toPop,
+        fullRows,
+        spawns,
+        timer: 0,
+        duration: 0.24
+      };
+
+      // Audio & micro juice
+      if (fullRows.length > 0) {
+        sfx.rowClear();
+        shakePower = Math.max(shakePower, 8);
+      } else {
+        sfx.pop(currentCombo);
+        shakePower = Math.max(shakePower, Math.min(8, 2 + currentCombo * 1.4));
+      }
+      hitStop = 0.032;
+      updateHUD();
+    }
+
+    function finishPopAnimation() {
+      const { cells, fullRows, spawns } = pendingPops;
+      pendingPops = null;
+
+      let count = 0;
+      let sumX = 0, sumY = 0;
+
+      const spawnMap = new Map();
+      spawns.forEach(s => spawnMap.set(`${s.x},${s.y}`, s));
+
+      cells.forEach(k => {
+        const [x, y] = k.split(',').map(Number);
+        const c = grid[y] && grid[y][x];
+        if (!c) return;
+        count++;
+        sumX += (x + 0.5) * cellSize;
+        sumY += (y + 0.5) * cellSize;
+        spawnCandyBurst(x, y, c.color, 7);
+
+        if (spawnMap.has(k)) {
+          const sp = spawnMap.get(k);
+          const upgraded = makeCell(sp.color, sp.special);
+          upgraded.scaleX = 1.45;
+          upgraded.scaleY = 1.45;
+          grid[y][x] = upgraded;
+          rings.push({
+            x: (x + 0.5) * cellSize,
+            y: (y + 0.5) * cellSize,
+            r: 4,
+            maxR: cellSize * 1.05,
+            color: '#fff',
+            life: 0.28,
+            maxLife: 0.28
+          });
+        } else {
+          grid[y][x] = null;
+        }
+      });
+
+      // Score calculation with exciting combo multiplier
+      const rowBonus = fullRows.length * 160;
+      const gained = (count * 25 + rowBonus) * currentCombo;
+      score += gained;
+      poppedTotal += count;
+      linesTotal += fullRows.length;
+      fever = Math.min(100, fever + count * 3.5 + fullRows.length * 22 + currentCombo * 4);
+
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem('sekerBlokBest', String(bestScore));
+      }
+
+      if (count > 0) {
+        const cx = sumX / count;
+        const cy = sumY / count;
+        addFloatingText(cx, cy - 8, `+${gained}`, currentCombo >= 2 ? '#ff3f8e' : '#6b2a6e', currentCombo >= 2 ? 22 : 18);
+
+        if (fullRows.length > 0) {
+          addFloatingText(boardWidth / 2, Math.max(40, cy - 34), `TETRİS SATIRI! ×${fullRows.length}`, '#e08e00', 19);
+        } else if (currentCombo >= 2) {
+          const word = COMBO_WORDS[Math.min(COMBO_WORDS.length - 1, currentCombo - 1)];
+          addFloatingText(cx, Math.max(40, cy - 32), `${word} ×${currentCombo}`, '#ff7b00', 19);
+        }
+      }
+
+      // Drop columns with smooth gravity animation
+      const moved = applyColumnGravity();
+      advanceGoal(count, fullRows.length);
+      updateHUD();
+
+      if (moved) {
+        fallingAnim = true;
+      } else {
+        resolveBoardMatches();
+      }
+    }
+
+    function applyColumnGravity() {
+      let moved = false;
+      for (let x = 0; x < COLS; x++) {
+        let writeY = ROWS - 1;
+        for (let y = ROWS - 1; y >= 0; y--) {
+          const cell = grid[y][x];
+          if (cell) {
+            if (y !== writeY) {
+              const dist = writeY - y;
+              grid[writeY][x] = cell;
+              grid[y][x] = null;
+              cell.yOffset -= dist * cellSize; // starts visually higher, falls down smoothly
+              cell.vy = 0;
+              moved = true;
+            }
+            writeY--;
+          }
+        }
+      }
+      return moved;
+    }
+
+    function spawnNextPiece() {
+      current = nextPiece || createPiece();
+      nextPiece = createPiece();
+      current.visualX = current.x;
+      current.visualY = -0.35;
+      dropTimer = 0;
+      lockTimer = 0;
+      drawMiniSlot(nextCtx, nextPiece);
+
+      if (collides(current.blocks, current.x, current.y)) {
+        triggerGameOver();
+        return;
+      }
+      phase = 'playing';
+      updateHUD();
+    }
+
+    function triggerGameOver() {
+      phase = 'gameover';
+      hammerMode = false;
+      document.getElementById('boardFrame').classList.remove('hammer-active');
+      sfx.gameOver();
+      document.getElementById('finalScore').textContent = score.toLocaleString('tr-TR');
+      document.getElementById('finalCombo').textContent = `×${maxCombo}`;
+      document.getElementById('finalPopped').textContent = poppedTotal;
+      document.getElementById('finalLines').textContent = linesTotal;
+      document.getElementById('overlayOver').classList.remove('hidden');
+      updateHUD();
+    }
+
+    // ==================== PARTICLES & FX ====================
+    function spawnCandyBurst(gx, gy, colorIdx, count = 7) {
+      const cx = (gx + 0.5) * cellSize;
+      const cy = (gy + 0.5) * cellSize;
+      const pal = CANDIES[colorIdx];
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const spd = 70 + Math.random() * 145;
+        particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 45,
+          r: 3 + Math.random() * 4.5,
+          color: i % 3 === 0 ? '#ffffff' : (i % 2 === 0 ? pal.light : pal.base),
+          alpha: 1,
+          life: 0.42 + Math.random() * 0.25,
+          maxLife: 0.67,
+          shape: i % 3 === 0 ? 'star' : 'dot'
+        });
+      }
+      rings.push({
+        x: cx, y: cy,
+        r: cellSize * 0.15,
+        maxR: cellSize * 0.78,
+        color: pal.light,
+        life: 0.26,
+        maxLife: 0.26
+      });
+    }
+
+    function spawnConfetti(x, y, count = 24) {
+      const colors = ['#ff4d7d', '#ffc42e', '#34d186', '#3fa9ff', '#a864ff', '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 80 + Math.random() * 200;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 90,
+          r: 4 + Math.random() * 4,
+          color: colors[i % colors.length],
+          alpha: 1,
+          life: 0.7 + Math.random() * 0.5,
+          maxLife: 1.2,
+          shape: 'rect',
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 10
+        });
+      }
+    }
+
+    function addFloatingText(x, y, text, color = '#ff3f8e', size = 20) {
+      floatingTexts.push({
+        x: Math.max(54, Math.min(boardWidth - 54, x)),
+        y,
+        text,
+        color,
+        size,
+        life: 0.9,
+        maxLife: 0.9
+      });
+    }
+
+    // ==================== GAME LIFECYCLE ====================
+    function resetGame(autoPlay = true) {
+      grid = emptyGrid();
+      score = 0;
+      level = 1;
+      poppedTotal = 0;
+      linesTotal = 0;
+      maxCombo = 1;
+      currentCombo = 0;
+      fever = 0;
+      hammers = 2;
+      hammerMode = false;
+      holdPiece = null;
+      canHold = true;
+      pendingPops = null;
+      fallingAnim = false;
+      particles = [];
+      rings = [];
+      beams = [];
+      arcs = [];
+      floatingTexts = [];
+      shakePower = 0;
+      hitStop = 0;
+      document.getElementById('boardFrame').classList.remove('hammer-active');
+      setupGoalForLevel(1);
+
+      // Seed a few playful bottom candies so the very first drop feels immediately rewarding!
+      seedStarterBoard();
+
+      nextPiece = createPiece();
+      current = createPiece();
+      drawMiniSlot(holdCtx, null);
+      drawMiniSlot(nextCtx, nextPiece);
+
+      document.getElementById('overlayPause').classList.add('hidden');
+      document.getElementById('overlayOver').classList.add('hidden');
+      if (autoPlay) {
+        document.getElementById('overlayStart').classList.add('hidden');
+        phase = 'playing';
+      } else {
+        document.getElementById('overlayStart').classList.remove('hidden');
+        phase = 'start';
+      }
+      updateHUD();
+    }
+
+    function seedStarterBoard() {
+      // Place 2 welcoming rows with deliberate pairs to invite instant combos (no pre-existing 3-in-a-row)
+      for (let y = ROWS - 2; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          if (y === ROWS - 2 && Math.random() < 0.35) continue;
+          let color = randomColor();
+          // Prevent accidental starter match-3
+          let tries = 0;
+          while (
+            tries < 8 &&
+            ((x >= 2 && grid[y][x - 1]?.color === color && grid[y][x - 2]?.color === color) ||
+             (y >= 2 && grid[y - 1]?.[x]?.color === color && grid[y - 2]?.[x]?.color === color))
+          ) {
+            color = randomColor();
+            tries++;
+          }
+          grid[y][x] = makeCell(color);
+        }
+      }
+      // Make sure the bottom row isn't completely full at start
+      grid[ROWS - 1][Math.floor(COLS / 2)] = null;
+    }
+
+    function applyMode(modeKey) {
+      const p = MODE_PRESETS[modeKey];
+      if (!p) return;
+      config.mode = modeKey;
+      config.colorCount = p.colors;
+      config.matchMin = p.matchMin;
+      config.shapePool = p.shapes;
+      config.speedMult = p.speedMult;
+
+      document.getElementById('speedSlider').value = String(p.speedMult);
+      document.getElementById('speedReadout').textContent = `${p.speedMult.toFixed(1)}×`;
+      document.getElementById('modeDesc').textContent = p.desc;
+
+      syncControlChips();
+      if (phase === 'start') {
+        resetGame(false);
+      } else {
+        showToast(`Mod: ${p.label}`);
+      }
+    }
+
+    function syncControlChips() {
+      document.querySelectorAll('[data-mode]').forEach(el => {
+        el.classList.toggle('active', el.dataset.mode === config.mode);
+      });
+      document.querySelectorAll('[data-colors]').forEach(el => {
+        el.classList.toggle('active', Number(el.dataset.colors) === config.colorCount);
+      });
+      document.querySelectorAll('[data-match]').forEach(el => {
+        el.classList.toggle('active', Number(el.dataset.match) === config.matchMin);
+      });
+      document.querySelectorAll('[data-shapes]').forEach(el => {
+        el.classList.toggle('active', el.dataset.shapes === config.shapePool);
+      });
+    }
+
+    function updateHUD() {
+      document.getElementById('scoreVal').textContent = score.toLocaleString('tr-TR');
+      document.getElementById('bestVal').textContent = bestScore.toLocaleString('tr-TR');
+      document.getElementById('levelVal').textContent = level;
+      document.getElementById('hammerCount').textContent = hammers;
+
+      const goalLabel = goalType === 'pop' ? `🎯 ${goalTarget} şeker patlat` : `🎯 ${goalTarget} satır temizle`;
+      document.getElementById('goalText').textContent = goalLabel;
+      document.getElementById('goalCount').textContent = `${Math.min(goalProgress, goalTarget)}/${goalTarget}`;
+      document.getElementById('goalFill').style.width = `${Math.min(100, (goalProgress / goalTarget) * 100)}%`;
+
+      document.getElementById('feverFill').style.width = `${Math.min(100, fever)}%`;
+      const btnFever = document.getElementById('btnFever');
+      if (fever >= 100) {
+        btnFever.disabled = false;
+        btnFever.className = 'btn-candy btn-fever text-[11px] px-2.5 py-1 rounded-full shrink-0 leading-none';
+        btnFever.textContent = '🌈 Güç!';
+      } else {
+        btnFever.disabled = true;
+        btnFever.className = 'btn-candy btn-fever-dim text-[11px] px-2.5 py-1 rounded-full shrink-0 leading-none';
+        btnFever.textContent = `✨ %${Math.floor(fever)}`;
+      }
+
+      const comboStatus = document.getElementById('comboStatus');
+      if (hammerMode) {
+        comboStatus.textContent = 'Kırıcı Aktif!';
+      } else if (currentCombo >= 2) {
+        comboStatus.textContent = `Kombo ×${currentCombo}`;
+      } else {
+        comboStatus.textContent = `En iyi: ×${maxCombo}`;
+      }
+    }
+
+    // ==================== UPDATE LOOP ====================
+    function getDropIntervalMs() {
+      const base = MODE_PRESETS[config.mode].baseDropMs;
+      const levelFactor = Math.max(0.42, 1 - (level - 1) * 0.065);
+      const speed = (base * levelFactor) / config.speedMult;
+      return softDropping ? Math.min(55, speed * 0.14) : speed;
+    }
+
+    function update(dt) {
+      elapsed += dt;
+
+      if (hitStop > 0) {
+        hitStop -= dt;
+        return;
+      }
+
+      shakePower = Math.max(0, shakePower - dt * 28);
+
+      // Update FX particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= dt;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 320 * dt;
+        if (p.rot !== undefined) p.rot += p.vrot * dt;
+        p.alpha = Math.max(0, p.life / p.maxLife);
+      }
+
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const r = rings[i];
+        r.life -= dt;
+        if (r.life <= 0) { rings.splice(i, 1); continue; }
+        const t = 1 - r.life / r.maxLife;
+        r.r = r.maxR * (0.2 + 0.8 * (1 - Math.pow(1 - t, 3)));
+      }
+
+      for (let i = beams.length - 1; i >= 0; i--) {
+        beams[i].life -= dt;
+        if (beams[i].life <= 0) beams.splice(i, 1);
+      }
+
+      for (let i = arcs.length - 1; i >= 0; i--) {
+        arcs[i].life -= dt;
+        if (arcs[i].life <= 0) arcs.splice(i, 1);
+      }
+
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const f = floatingTexts[i];
+        f.life -= dt;
+        if (f.life <= 0) { floatingTexts.splice(i, 1); continue; }
+        f.y -= 36 * dt;
+      }
+
+      // Spring-relax grid cells
+      let stillFalling = false;
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const c = grid[y][x];
+          if (!c) continue;
+          if (c.yOffset < 0) {
+            c.vy += 2600 * dt;
+            c.yOffset += c.vy * dt;
+            if (c.yOffset >= 0) {
+              c.yOffset = 0;
+              c.vy = 0;
+              c.scaleX = 1.24;
+              c.scaleY = 0.78;
+            } else {
+              stillFalling = true;
+            }
+          }
+          c.scaleX += (1 - c.scaleX) * Math.min(1, dt * 16);
+          c.scaleY += (1 - c.scaleY) * Math.min(1, dt * 16);
+          if (c.popping) {
+            c.popScale = Math.max(0, c.popScale - dt * 5.2);
+          }
+        }
+      }
+
+      if (phase === 'paused' || phase === 'start' || phase === 'gameover') return;
+
+      if (phase === 'resolving') {
+        if (pendingPops) {
+          pendingPops.timer += dt;
+          if (pendingPops.timer >= pendingPops.duration) {
+            finishPopAnimation();
+          }
+        } else if (fallingAnim && !stillFalling) {
+          fallingAnim = false;
+          resolveBoardMatches();
+        }
+        return;
+      }
+
+      // Active piece movement & smooth visual interpolation
+      if (current) {
+        current.visualX += (current.x - current.visualX) * Math.min(1, dt * 24);
+        current.visualY += (current.y - current.visualY) * Math.min(1, dt * 22);
+        current.dropSquash = Math.max(0, current.dropSquash - dt * 1.4);
+
+        const grounded = collides(current.blocks, current.x, current.y + 1);
+        if (grounded) {
+          lockTimer += dt * 1000;
+          if (lockTimer >= 420) {
+            lockCurrentPiece();
+          }
+        } else {
+          lockTimer = 0;
+          dropTimer += dt * 1000;
+          if (dropTimer >= getDropIntervalMs()) {
+            dropTimer = 0;
+            current.y++;
+          }
+        }
+      }
+    }
+
+    // ==================== RENDERING (Glossy Candy Vector Art) ====================
+    function resizeCanvas() {
+      const container = document.getElementById('boardInner');
+      const rect = container.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      boardWidth = rect.width;
+      boardHeight = rect.height;
+      cellSize = boardWidth / COLS;
+      canvas.width = Math.max(1, Math.round(boardWidth * dpr));
+      canvas.height = Math.max(1, Math.round(boardHeight * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawRoundedRect(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    }
+
+    function drawCandyIcon(c, shape, cx, cy, r) {
+      c.save();
+      c.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      c.strokeStyle = 'rgba(0, 0, 0, 0.08)';
+      c.lineWidth = Math.max(1, r * 0.12);
+      c.beginPath();
+
+      if (shape === 'heart') {
+        const s = r * 0.92;
+        c.moveTo(cx, cy + s * 0.65);
+        c.bezierCurveTo(cx - s * 1.05, cy - s * 0.05, cx - s * 0.85, cy - s * 0.88, cx, cy - s * 0.28);
+        c.bezierCurveTo(cx + s * 0.85, cy - s * 0.88, cx + s * 1.05, cy - s * 0.05, cx, cy + s * 0.65);
+      } else if (shape === 'star') {
+        const spikes = 5;
+        const outer = r * 0.92;
+        const inner = r * 0.44;
+        for (let i = 0; i < spikes * 2; i++) {
+          const rad = i % 2 === 0 ? outer : inner;
+          const a = (i * Math.PI) / spikes - Math.PI / 2;
+          const px = cx + Math.cos(a) * rad;
+          const py = cy + Math.sin(a) * rad;
+          if (i === 0) c.moveTo(px, py);
+          else c.lineTo(px, py);
+        }
+        c.closePath();
+      } else if (shape === 'leaf') {
+        const s = r * 0.85;
+        c.moveTo(cx, cy - s * 0.85);
+        c.quadraticCurveTo(cx + s * 0.95, cy - s * 0.2, cx, cy + s * 0.82);
+        c.quadraticCurveTo(cx - s * 0.95, cy - s * 0.2, cx, cy - s * 0.85);
+      } else if (shape === 'diamond') {
+        const s = r * 0.86;
+        c.moveTo(cx, cy - s);
+        c.lineTo(cx + s * 0.78, cy);
+        c.lineTo(cx, cy + s);
+        c.lineTo(cx - s * 0.78, cy);
+        c.closePath();
+      } else {
+        // berry / round jelly dot cluster
+        c.arc(cx - r * 0.28, cy + r * 0.14, r * 0.36, 0, Math.PI * 2);
+        c.moveTo(cx + r * 0.64, cy + r * 0.14);
+        c.arc(cx + r * 0.28, cy + r * 0.14, r * 0.36, 0, Math.PI * 2);
+        c.moveTo(cx + r * 0.38, cy - r * 0.32);
+        c.arc(cx, cy - r * 0.32, r * 0.38, 0, Math.PI * 2);
+      }
+      c.fill();
+      c.stroke();
+      c.restore();
+    }
+
+    function drawCandy(c, x, y, size, colorIdx, special = null, alpha = 1, sx = 1, sy = 1) {
+      const cx = x + size / 2;
+      const cy = y + size / 2;
+      const pad = size * 0.08;
+      const w = size - pad * 2;
+      const h = size - pad * 2;
+      const radius = w * 0.32;
+
+      c.save();
+      c.globalAlpha = alpha;
+      c.translate(cx, cy);
+      c.scale(sx, sy);
+
+      // Soft bottom drop shadow
+      c.fillStyle = 'rgba(70, 28, 68, 0.16)';
+      drawRoundedRect(c, -w / 2, -h / 2 + size * 0.06, w, h, radius);
+      c.fill();
+
+      if (special === 'rainbow') {
+        // Iridescent swirling rainbow candy ball
+        const hue = (elapsed * 140) % 360;
+        const grad = c.createRadialGradient(-w * 0.18, -h * 0.2, w * 0.08, 0, 0, w * 0.56);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.32, `hsl(${hue}, 95%, 72%)`);
+        grad.addColorStop(0.68, `hsl(${(hue + 110) % 360}, 92%, 62%)`);
+        grad.addColorStop(1, `hsl(${(hue + 220) % 360}, 88%, 50%)`);
+
+        c.fillStyle = grad;
+        c.beginPath();
+        c.arc(0, 0, w * 0.48, 0, Math.PI * 2);
+        c.fill();
+
+        // Sparkling ring
+        c.strokeStyle = 'rgba(255,255,255,0.9)';
+        c.lineWidth = Math.max(1.5, size * 0.06);
+        c.stroke();
+
+        // Rotating 4-point star sparkle
+        c.save();
+        c.rotate(elapsed * 2.2);
+        drawCandyIcon(c, 'star', 0, 0, w * 0.28);
+        c.restore();
+        c.restore();
+        return;
+      }
+
+      const pal = CANDIES[colorIdx % CANDIES.length];
+
+      // Main 3D glossy candy pillow gradient
+      const grad = c.createLinearGradient(0, -h / 2, 0, h / 2);
+      grad.addColorStop(0, pal.light);
+      grad.addColorStop(0.38, pal.base);
+      grad.addColorStop(1, pal.dark);
+
+      c.fillStyle = grad;
+      drawRoundedRect(c, -w / 2, -h / 2, w, h, radius);
+      c.fill();
+
+      // Inner translucent sugar rim
+      c.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+      c.lineWidth = Math.max(1, size * 0.045);
+      drawRoundedRect(c, -w / 2 + 1, -h / 2 + 1, w - 2, h - 2, radius * 0.92);
+      c.stroke();
+
+      // Special candy decorations
+      if (special === 'row' || special === 'col') {
+        c.save();
+        drawRoundedRect(c, -w / 2, -h / 2, w, h, radius);
+        c.clip();
+        c.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        const stripe = w * 0.14;
+        if (special === 'row') {
+          c.fillRect(-w / 2, -stripe * 1.4, w, stripe * 0.7);
+          c.fillRect(-w / 2, stripe * 0.7, w, stripe * 0.7);
+        } else {
+          c.fillRect(-stripe * 1.4, -h / 2, stripe * 0.7, h);
+          c.fillRect(stripe * 0.7, -h / 2, stripe * 0.7, h);
+        }
+        c.restore();
+      } else if (special === 'bomb') {
+        // Golden bomb halo ring + dark band
+        const pulse = 1 + Math.sin(elapsed * 8) * 0.05;
+        c.save();
+        c.scale(pulse, pulse);
+        c.strokeStyle = '#ffe259';
+        c.lineWidth = Math.max(2, size * 0.085);
+        c.beginPath();
+        c.arc(0, 0, w * 0.42, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+      }
+
+      // Glossy top specular jelly highlight
+      c.fillStyle = 'rgba(255, 255, 255, 0.5)';
+      c.beginPath();
+      c.ellipse(0, -h * 0.25, w * 0.31, h * 0.13, -0.1, 0, Math.PI * 2);
+      c.fill();
+
+      // Accessibility silhouette icon
+      if (special === 'bomb') {
+        drawCandyIcon(c, 'star', 0, h * 0.03, w * 0.26);
+      } else {
+        drawCandyIcon(c, pal.shape, 0, h * 0.06, w * 0.22);
+      }
+
+      // Striped arrows indicator
+      if (special === 'row' || special === 'col') {
+        c.fillStyle = '#ffffff';
+        c.font = `900 ${Math.round(size * 0.28)}px system-ui, sans-serif`;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(special === 'row' ? '↔' : '↕', 0, 0);
+      }
+
+      c.restore();
+    }
+
+    function drawMiniSlot(targetCtx, piece) {
+      targetCtx.clearRect(0, 0, 44, 44);
+      if (!piece) return;
+      const maxX = Math.max(...piece.blocks.map(b => b.dx)) + 1;
+      const maxY = Math.max(...piece.blocks.map(b => b.dy)) + 1;
+      const cs = Math.min(36 / Math.max(maxX, maxY), 15);
+      const offX = (44 - maxX * cs) / 2;
+      const offY = (44 - maxY * cs) / 2;
+      for (const b of piece.blocks) {
+        drawCandy(targetCtx, offX + b.dx * cs, offY + b.dy * cs, cs, b.color, b.special);
+      }
+    }
+
+    function render() {
+      ctx.save();
+      ctx.clearRect(0, 0, boardWidth, boardHeight);
+
+      // Gentle camera shake on big pops
+      if (shakePower > 0.2) {
+        const sx = (Math.random() - 0.5) * shakePower;
+        const sy = (Math.random() - 0.5) * shakePower;
+        ctx.translate(sx, sy);
+      }
+
+      // 1. Frosted checkerboard candy-tray cells
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const isAlt = (x + y) % 2 === 0;
+          ctx.fillStyle = isAlt ? 'rgba(255, 255, 255, 0.85)' : 'rgba(249, 229, 239, 0.42)';
+          ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+        }
+      }
+
+      // Subtle danger warning line near top
+      const highest = getHighestOccupiedRow();
+      if (highest <= 3 && phase === 'playing') {
+        const alpha = 0.25 + 0.25 * Math.sin(elapsed * 8);
+        ctx.strokeStyle = `rgba(255, 70, 120, ${alpha})`;
+        ctx.setLineDash([6, 6]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, cellSize * 2);
+        ctx.lineTo(boardWidth, cellSize * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // 2. Placed candies on grid
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const c = grid[y][x];
+          if (!c) continue;
+          const scX = c.popping ? c.popScale * 1.2 : c.scaleX;
+          const scY = c.popping ? c.popScale * 1.2 : c.scaleY;
+          drawCandy(ctx, x * cellSize, y * cellSize + c.yOffset, cellSize, c.color, c.special, c.popping ? c.popScale : 1, scX, scY);
+        }
+      }
+
+      // 3. Ghost landing preview + Falling Piece
+      if (current && (phase === 'playing' || phase === 'paused')) {
+        const gy = getGhostY(current);
+        const willMatch = checkGhostTriggersMatch(current, gy);
+        for (const b of current.blocks) {
+          const gx = current.x + b.dx;
+          const py = gy + b.dy;
+          if (py < 0) continue;
+          const pal = willMatch ? '#ffb300' : (b.special === 'rainbow' ? '#ff5ea6' : CANDIES[b.color].base);
+          ctx.save();
+          ctx.strokeStyle = pal;
+          ctx.globalAlpha = willMatch ? 0.65 + Math.sin(elapsed * 10) * 0.25 : 0.36;
+          ctx.lineWidth = willMatch ? 3 : 2;
+          ctx.setLineDash(willMatch ? [] : [4, 4]);
+          drawRoundedRect(ctx, gx * cellSize + 4, py * cellSize + 4, cellSize - 8, cellSize - 8, cellSize * 0.26);
+          ctx.stroke();
+          ctx.fillStyle = pal;
+          ctx.globalAlpha = willMatch ? 0.22 : 0.1;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Actual falling piece
+        const sqX = 1 + current.dropSquash * 0.35;
+        const sqY = 1 - current.dropSquash * 0.25;
+        for (const b of current.blocks) {
+          const px = (current.visualX + b.dx) * cellSize;
+          const py = (current.visualY + b.dy) * cellSize;
+          drawCandy(ctx, px, py, cellSize, b.color, b.special, 1, sqX, sqY);
+        }
+      }
+
+      // 4. Special Beams (Striped / Full Row)
+      for (const b of beams) {
+        const t = b.life / b.maxLife;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, t * 1.4);
+        ctx.fillStyle = b.color;
+        if (b.type === 'row') {
+          const h = cellSize * (0.28 + 0.65 * t);
+          ctx.fillRect(0, (b.idx + 0.5) * cellSize - h / 2, boardWidth, h);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, (b.idx + 0.5) * cellSize - h * 0.22, boardWidth, h * 0.44);
+        } else {
+          const w = cellSize * (0.28 + 0.65 * t);
+          ctx.fillRect((b.idx + 0.5) * cellSize - w / 2, 0, w, boardHeight);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect((b.idx + 0.5) * cellSize - w * 0.22, 0, w * 0.44, boardHeight);
+        }
+        ctx.restore();
+      }
+
+      // 5. Rainbow Lightning Arcs
+      for (const a of arcs) {
+        const t = a.life / a.maxLife;
+        ctx.save();
+        ctx.strokeStyle = a.color;
+        ctx.globalAlpha = t;
+        ctx.lineWidth = 4 * t + 1;
+        ctx.beginPath();
+        ctx.moveTo(a.x1, a.y1);
+        const mx = (a.x1 + a.x2) / 2 + (Math.random() - 0.5) * 18;
+        const my = (a.y1 + a.y2) / 2 + (Math.random() - 0.5) * 18;
+        ctx.quadraticCurveTo(mx, my, a.x2, a.y2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 6. Shockwave Rings
+      for (const r of rings) {
+        ctx.save();
+        ctx.strokeStyle = r.color;
+        ctx.globalAlpha = (r.life / r.maxLife) * 0.85;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 7. Sugar Sparkle & Confetti Particles
+      for (const p of particles) {
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.translate(p.x, p.y);
+        if (p.shape === 'rect') {
+          ctx.rotate(p.rot || 0);
+          ctx.fillRect(-p.r, -p.r * 0.55, p.r * 2, p.r * 1.1);
+        } else if (p.shape === 'star') {
+          drawCandyIcon(ctx, 'star', 0, 0, p.r * 1.35);
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 8. Floating Score & Combo Texts
+      for (const f of floatingTexts) {
+        const t = f.life / f.maxLife;
+        const scale = t > 0.78 ? 1 + (1 - t) * 1.5 : 1;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, t * 1.6);
+        ctx.translate(f.x, f.y);
+        ctx.scale(scale, scale);
+        ctx.font = `900 ${f.size}px ui-rounded, system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 4.5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.strokeText(f.text, 0, 0);
+        ctx.fillStyle = f.color;
+        ctx.fillText(f.text, 0, 0);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function loop(ts) {
+      if (!lastTime) lastTime = ts;
+      const dt = Math.min(0.05, (ts - lastTime) / 1000);
+      lastTime = ts;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    // ==================== INPUT HANDLING (Touch + Mouse + Keyboard) ====================
+    let pointerStart = null;
+    let pointerMovedX = 0;
+    let pointerMovedY = 0;
+    let lastTapTime = 0;
+    let draggedThisTouch = false;
+
+    canvas.addEventListener('pointerdown', (e) => {
+      sfx.unlock();
+      const rect = canvas.getBoundingClientRect();
+      const lx = e.clientX - rect.left;
+      const ly = e.clientY - rect.top;
+
+      if (hammerMode && phase === 'playing') {
+        const gx = Math.floor(lx / cellSize);
+        const gy = Math.floor(ly / cellSize);
+        useHammerAt(gx, gy);
+        return;
+      }
+
+      if (phase !== 'playing') return;
+      canvas.setPointerCapture(e.pointerId);
+      pointerStart = { x: e.clientX, y: e.clientY, time: performance.now() };
+      pointerMovedX = 0;
+      pointerMovedY = 0;
+      draggedThisTouch = false;
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!pointerStart || phase !== 'playing') return;
+      const dx = e.clientX - pointerStart.x;
+      const dy = e.clientY - pointerStart.y;
+      const stepX = Math.max(24, cellSize * 0.72);
+      const stepY = Math.max(26, cellSize * 0.78);
+
+      while (dx - pointerMovedX >= stepX) {
+        movePiece(1);
+        pointerMovedX += stepX;
+        draggedThisTouch = true;
+      }
+      while (dx - pointerMovedX <= -stepX) {
+        movePiece(-1);
+        pointerMovedX -= stepX;
+        draggedThisTouch = true;
+      }
+      if (dy - pointerMovedY >= stepY) {
+        if (current && !collides(current.blocks, current.x, current.y + 1)) {
+          current.y++;
+          score += 1;
+          pointerMovedY += stepY;
+          draggedThisTouch = true;
+          updateHUD();
+        }
+      }
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      if (!pointerStart) return;
+      const dt = performance.now() - pointerStart.time;
+      const dy = e.clientY - pointerStart.y;
+
+      // Fast downward flick = Hard drop!
+      if (dy > cellSize * 1.9 && dt < 260) {
+        hardDrop();
+      } else if (!draggedThisTouch && dt < 260) {
+        const now = performance.now();
+        if (now - lastTapTime < 260) {
+          hardDrop();
+          lastTapTime = 0;
+        } else {
+          rotatePiece();
+          lastTapTime = now;
+        }
+      }
+      pointerStart = null;
+    });
+
+    canvas.addEventListener('pointercancel', () => {
+      pointerStart = null;
+      softDropping = false;
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) {
+        e.preventDefault();
+      }
+      if (e.key === 'p' || e.key === 'P') {
+        togglePause();
+        return;
+      }
+      if (e.key === 'r' || e.key === 'R') {
+        if (phase !== 'start') resetGame(true);
+        return;
+      }
+      if (phase !== 'playing') return;
+
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') movePiece(-1);
+      else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') movePiece(1);
+      else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === 'x' || e.key === 'X') rotatePiece();
+      else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') softDropping = true;
+      else if (e.key === ' ') hardDrop();
+      else if (e.key === 'c' || e.key === 'C') holdCurrent();
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') softDropping = false;
+    });
+
+    // ==================== BUTTON WIRING ====================
+    function togglePause() {
+      if (phase === 'playing') {
+        phase = 'paused';
+        document.getElementById('overlayPause').classList.remove('hidden');
+      } else if (phase === 'paused') {
+        phase = 'playing';
+        document.getElementById('overlayPause').classList.add('hidden');
+      }
+    }
+
+    // Hold-to-repeat helper for tactile arrow buttons
+    function bindRepeatButton(id, fn) {
+      const btn = document.getElementById(id);
+      let repeatTimer = null;
+      let repeatInt = null;
+      const start = (e) => {
+        e.preventDefault();
+        sfx.unlock();
+        fn();
+        repeatTimer = setTimeout(() => {
+          repeatInt = setInterval(fn, 85);
+        }, 210);
+      };
+      const stop = () => {
+        clearTimeout(repeatTimer);
+        clearInterval(repeatInt);
+      };
+      btn.addEventListener('pointerdown', start);
+      btn.addEventListener('pointerup', stop);
+      btn.addEventListener('pointerleave', stop);
+      btn.addEventListener('pointercancel', stop);
+    }
+
+    bindRepeatButton('btnLeft', () => movePiece(-1));
+    bindRepeatButton('btnRight', () => movePiece(1));
+    document.getElementById('btnRotate').addEventListener('click', () => { sfx.unlock(); rotatePiece(); });
+    document.getElementById('btnDrop').addEventListener('click', () => { sfx.unlock(); hardDrop(); });
+    document.getElementById('btnDown').addEventListener('pointerdown', (e) => { e.preventDefault(); sfx.unlock(); softDropping = true; });
+    document.getElementById('btnDown').addEventListener('pointerup', () => softDropping = false);
+    document.getElementById('btnDown').addEventListener('pointerleave', () => softDropping = false);
+    document.getElementById('btnDown').addEventListener('pointercancel', () => softDropping = false);
+
+    document.getElementById('btnHold').addEventListener('click', () => { sfx.unlock(); holdCurrent(); });
+    document.getElementById('btnFever').addEventListener('click', () => { sfx.unlock(); activateFever(); });
+    document.getElementById('btnHammer').addEventListener('click', () => { sfx.unlock(); toggleHammerMode(); });
+    document.getElementById('btnPause').addEventListener('click', togglePause);
+    document.getElementById('btnResume').addEventListener('click', togglePause);
+    document.getElementById('btnPlay').addEventListener('click', () => { sfx.unlock(); resetGame(true); });
+    document.getElementById('btnRestart').addEventListener('click', () => { sfx.unlock(); resetGame(true); });
+    document.getElementById('btnRestartPause').addEventListener('click', () => { sfx.unlock(); resetGame(true); });
+
+    document.getElementById('btnSound').addEventListener('click', (e) => {
+      sfx.enabled = !sfx.enabled;
+      e.currentTarget.textContent = sfx.enabled ? '🔊' : '🔇';
+      if (sfx.enabled) sfx.move();
+    });
+
+    // Lab Panel Toggle on Mobile
+    const labPanel = document.getElementById('labPanel');
+    document.getElementById('btnLabToggle').addEventListener('click', () => {
+      labPanel.classList.toggle('collapsed-mobile');
+    });
+    document.getElementById('btnLabClose').addEventListener('click', () => {
+      labPanel.classList.add('collapsed-mobile');
+    });
+
+    // Mode Chips (both start screen & lab panel)
+    document.querySelectorAll('[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => applyMode(btn.dataset.mode));
+    });
+
+    document.querySelectorAll('[data-colors]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        config.colorCount = Number(btn.dataset.colors);
+        syncControlChips();
+        showToast(`${config.colorCount} renk aktif!`);
+      });
+    });
+
+    document.querySelectorAll('[data-match]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        config.matchMin = Number(btn.dataset.match);
+        syncControlChips();
+        showToast(`Minimum ${config.matchMin}'li eşleşme`);
+      });
+    });
+
+    document.querySelectorAll('[data-shapes]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        config.shapePool = btn.dataset.shapes;
+        syncControlChips();
+        showToast(config.shapePool === 'mixed' ? 'Karışık 2-4 blok aktif' : 'Klasik 4 blok aktif');
+      });
+    });
+
+    document.getElementById('speedSlider').addEventListener('input', (e) => {
+      config.speedMult = parseFloat(e.target.value);
+      document.getElementById('speedReadout').textContent = `${config.speedMult.toFixed(1)}×`;
+    });
+
+    // Quick Prototype Test Buttons
+    document.getElementById('btnTestRainbow').addEventListener('click', () => {
+      sfx.unlock();
+      if (phase === 'start') resetGame(true);
+      current = createPiece('rainbow');
+      showToast('🌈 Gökkuşağı şeker bırakılıyor!');
+    });
+
+    document.getElementById('btnTestFillRow').addEventListener('click', () => {
+      sfx.unlock();
+      if (phase === 'start') resetGame(true);
+      current = createPiece('bomb');
+      showToast('💣 3×3 Şeker Bombası hazır!');
+    });
+
+    document.getElementById('btnTestReset').addEventListener('click', () => {
+      sfx.unlock();
+      resetGame(true);
+      showToast('↺ Tahta sıfırlandı');
+    });
+
+    // ==================== INIT ====================
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    resetGame(false);
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>
